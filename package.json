@@ -1,0 +1,25 @@
+{
+  "name": "click-a-tree",
+  "version": "0.1.1",
+  "description": "Click A Tree - Baumpflanz-Upsell fuer WooCommerce (Kunde zahlt, Haendler behaelt Marge).",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "author": "Click A Tree",
+  "scripts": {
+    "env": "wp-env",
+    "env:start": "wp-env start && wp-env run cli wp plugin activate click-a-tree",
+    "env:stop": "wp-env stop",
+    "env:clean": "wp-env clean all",
+    "env:destroy": "wp-env destroy",
+    "env:cli": "wp-env run cli wp",
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "plugin-zip": "npm run build && wp-scripts plugin-zip && npm run zip:add-source",
+    "zip:add-source": "rm -rf .distpkg && mkdir -p .distpkg/click-a-tree && cp -R src webpack.config.js package.json .distpkg/click-a-tree/ && ( cd .distpkg && zip -rq ../click-a-tree.zip click-a-tree/src click-a-tree/webpack.config.js click-a-tree/package.json ) && rm -rf .distpkg"
+  },
+  "devDependencies": {
+    "@woocommerce/dependency-extraction-webpack-plugin": "^2.2.0",
+    "@wordpress/env": "^11.10.0",
+    "@wordpress/scripts": "^32.6.0"
+  }
+}

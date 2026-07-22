@@ -1,0 +1,67 @@
+/**
+ * Click A Tree - Cart-/Checkout-Widget.
+ */
+.clickatree-widget {
+	display: flex;
+	gap: 0.75em;
+	align-items: flex-start;
+	margin: 1em 0;
+	padding: 1em 1.25em;
+	border: 1px solid #cfe3d4;
+	border-radius: 8px;
+	background: #f3f9f4;
+}
+
+.clickatree-widget.is-loading {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.clickatree-widget__icon {
+	font-size: 1.6em;
+	line-height: 1.2;
+}
+
+.clickatree-widget__body {
+	flex: 1;
+}
+
+.clickatree-widget__title {
+	display: block;
+}
+
+.clickatree-widget__desc,
+.clickatree-widget__status {
+	margin: 0.25em 0 0.5em;
+}
+
+.clickatree-widget__status {
+	font-weight: 600;
+}
+
+.clickatree-widget__controls {
+	display: flex;
+	gap: 0.5em;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.clickatree-widget__qty {
+	width: 4.5em;
+}
+
+.clickatree-widget__remove {
+	background: none;
+	border: none;
+	color: #b32d2e;
+	cursor: pointer;
+	text-decoration: underline;
+	padding: 0;
+}
+
+.clickatree-widget__msg {
+	display: block;
+	margin-top: 0.5em;
+	color: #b32d2e;
+	min-height: 1em;
+}

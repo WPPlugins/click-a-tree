@@ -1,0 +1,53 @@
+/**
+ * Styling der Impact-Seite (nur im WP-Admin auf der Click-A-Tree-Impact-Seite geladen).
+ */
+
+.clickatree-impact-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin: 20px 0 8px;
+}
+
+.clickatree-card {
+	flex: 1 1 180px;
+	min-width: 180px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #669933;
+	border-radius: 6px;
+	padding: 16px 20px;
+	box-shadow: 0 1px 1px rgba( 0, 0, 0, 0.04 );
+}
+
+.clickatree-card--warn {
+	border-left-color: #d63638;
+}
+
+.clickatree-card__label {
+	color: #646970;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+.clickatree-card__value {
+	margin-top: 6px;
+	color: #1d2327;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.clickatree-card__hint {
+	margin-top: 6px;
+	color: #646970;
+	font-size: 12px;
+}
+
+.clickatree-impact-footer {
+	margin-top: 12px;
+	color: #646970;
+	font-size: 12px;
+}
