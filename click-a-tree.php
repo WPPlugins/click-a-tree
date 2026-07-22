@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Click A Tree
  * Description:       Tree planting upsell for WooCommerce: customers add a real tree at checkout, you keep the margin. Click A Tree plants the tree and handles the rest.
- * Version:           0.1.2
+ * Version:           0.1.3
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin-Konstanten.
-define( 'CLICK_A_TREE_VERSION', '0.1.2' );
+define( 'CLICK_A_TREE_VERSION', '0.1.3' );
 define( 'CLICK_A_TREE_FILE', __FILE__ );
 define( 'CLICK_A_TREE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CLICK_A_TREE_URL', plugin_dir_url( __FILE__ ) );

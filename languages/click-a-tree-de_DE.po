@@ -64,6 +64,7 @@ msgstr "%s pro Baum. Wir pflanzen ihn für dich."
 #, php-format
 msgid "%1$s tree in your order (%2$s)"
 msgid_plural "%1$s trees in your order (%2$s)"
+msgstr[0] "%1$s Baum in deiner Bestellung (%2$s)"
 msgstr[1] "%1$s Bäume in deiner Bestellung (%2$s)"
 
 #: includes/class-clickatree-cart.php:191
@@ -119,6 +120,7 @@ msgstr "Click A Tree: Baum-Meldung abgelehnt (HTTP %d). Sie wird erneut versucht
 #, php-format
 msgid "Click A Tree: %d tree reported."
 msgid_plural "Click A Tree: %d trees reported."
+msgstr[0] "Click A Tree: %d Baum gemeldet."
 msgstr[1] "Click A Tree: %d Bäume gemeldet."
 
 #: includes/class-clickatree-impact.php:90
@@ -255,4 +257,5 @@ msgstr "Was die Kundschaft im Checkout pro Baum zahlt. Standard: 5,00."
 #, js-format
 msgid "%d tree in your order."
 msgid_plural "%d trees in your order."
+msgstr[0] "%d Baum in deiner Bestellung."
 msgstr[1] "%d Bäume in deiner Bestellung."

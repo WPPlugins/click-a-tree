@@ -4,7 +4,7 @@ Tags: tree planting, carbon offset, sustainability, climate, checkout
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,9 @@ when you change the site language under Settings, General, or your own language 
 Nothing needs to be configured in the plugin itself.
 
 == Changelog ==
+
+= 0.1.3 =
+* Fixed: the German singular forms were missing, so a cart with exactly one tree still showed the English sentence.
 
 = 0.1.2 =
 * The plugin now speaks English by default and ships a German translation. WordPress picks the language from your site or user setting, so you can switch between them in the normal WordPress settings.
