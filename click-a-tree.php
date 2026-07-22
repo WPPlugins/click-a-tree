@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Click A Tree
- * Description:       Baumpflanz-Upsell fuer WooCommerce: Kundinnen und Kunden legen im Checkout einen Baum dazu, der Shop behaelt die Marge. Click A Tree pflanzt den Baum und rechnet ab.
- * Version:           0.1.1
+ * Description:       Tree planting upsell for WooCommerce: customers add a real tree at checkout, you keep the margin. Click A Tree plants the tree and handles the rest.
+ * Version:           0.1.2
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin-Konstanten.
-define( 'CLICK_A_TREE_VERSION', '0.1.1' );
+define( 'CLICK_A_TREE_VERSION', '0.1.2' );
 define( 'CLICK_A_TREE_FILE', __FILE__ );
 define( 'CLICK_A_TREE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CLICK_A_TREE_URL', plugin_dir_url( __FILE__ ) );
@@ -140,6 +140,6 @@ register_activation_hook( __FILE__, 'clickatree_activate' );
  */
 function clickatree_woocommerce_missing_notice() {
 	echo '<div class="notice notice-error"><p>';
-	echo esc_html__( 'Click A Tree benoetigt WooCommerce. Bitte installiere und aktiviere WooCommerce.', 'click-a-tree' );
+	echo esc_html__( 'Click A Tree requires WooCommerce. Please install and activate WooCommerce.', 'click-a-tree' );
 	echo '</p></div>';
 }

@@ -60,6 +60,15 @@ class Click_A_Tree_Blocks implements IntegrationInterface {
 			true
 		);
 
+		// Uebersetzungen fuer die Widget-Texte im Block-Cart/-Checkout. Ohne das bleibt das Bundle
+		// unabhaengig von der Sprache der Website immer in der Quellsprache (Englisch). Die JSON-
+		// Dateien liegen neben den .mo-Dateien in /languages (erzeugt mit `wp i18n make-json`).
+		wp_set_script_translations(
+			self::HANDLE,
+			'click-a-tree',
+			CLICK_A_TREE_PATH . 'languages'
+		);
+
 		$style_file = CLICK_A_TREE_PATH . 'build/style-index.css';
 		if ( file_exists( $style_file ) ) {
 			wp_enqueue_style(

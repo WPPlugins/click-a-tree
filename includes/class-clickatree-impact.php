@@ -167,7 +167,7 @@ class Click_A_Tree_Impact {
 		$api_key = get_option( Click_A_Tree_Settings::OPTION_API_KEY, '' );
 
 		if ( '' === $api_key ) {
-			return new WP_Error( 'clickatree_no_key', __( 'Es ist kein API-Key hinterlegt.', 'click-a-tree' ) );
+			return new WP_Error( 'clickatree_no_key', __( 'No API key is stored.', 'click-a-tree' ) );
 		}
 
 		$shop      = home_url();
@@ -197,8 +197,8 @@ class Click_A_Tree_Impact {
 			return new WP_Error(
 				'clickatree_http_error',
 				sprintf(
-					/* translators: %d: HTTP-Statuscode. */
-					__( 'Der Click-A-Tree-Server hat mit HTTP %d geantwortet.', 'click-a-tree' ),
+					/* translators: %d: HTTP status code. */
+					__( 'The Click A Tree server responded with HTTP %d.', 'click-a-tree' ),
 					$code
 				)
 			);
@@ -207,7 +207,7 @@ class Click_A_Tree_Impact {
 		$raw = json_decode( wp_remote_retrieve_body( $response ), true );
 
 		if ( ! is_array( $raw ) ) {
-			return new WP_Error( 'clickatree_bad_response', __( 'Die Antwort des Servers war nicht lesbar.', 'click-a-tree' ) );
+			return new WP_Error( 'clickatree_bad_response', __( 'The server response could not be read.', 'click-a-tree' ) );
 		}
 
 		return self::normalize( $raw );
@@ -313,9 +313,9 @@ class Click_A_Tree_Impact {
 			echo '<div class="notice notice-info inline"><p>';
 			echo wp_kses_post(
 				sprintf(
-					/* translators: %s: Link zur Einstellungsseite. */
-					esc_html__( 'Verbinde zuerst deinen Shop mit Click A Tree, dann erscheinen hier deine Zahlen. %s', 'click-a-tree' ),
-					'<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Zu den Einstellungen', 'click-a-tree' ) . '</a>'
+					/* translators: %s: link to the settings page. */
+					esc_html__( 'Connect your shop to Click A Tree first, then your figures appear here. %s', 'click-a-tree' ),
+					'<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Go to settings', 'click-a-tree' ) . '</a>'
 				)
 			);
 			echo '</p></div>';
@@ -327,12 +327,12 @@ class Click_A_Tree_Impact {
 		$cached = get_transient( self::CACHE_KEY );
 
 		echo '<div class="notice notice-warning inline"><p>';
-		echo esc_html__( 'Die aktuellen Zahlen konnten nicht geladen werden.', 'click-a-tree' );
+		echo esc_html__( 'The current figures could not be loaded.', 'click-a-tree' );
 		echo ' ' . esc_html( $error->get_error_message() );
 		echo '</p></div>';
 
 		if ( is_array( $cached ) ) {
-			echo '<p class="description">' . esc_html__( 'Angezeigt wird der zuletzt bekannte Stand.', 'click-a-tree' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Showing the last known figures.', 'click-a-tree' ) . '</p>';
 			self::render_stats( $cached );
 		}
 	}
@@ -346,32 +346,32 @@ class Click_A_Tree_Impact {
 	protected static function render_stats( $stats ) {
 		if ( $stats['low_balance'] ) {
 			echo '<div class="notice notice-warning inline"><p>';
-			echo esc_html__( 'Dein Prepaid-Guthaben ist niedrig. Lade es auf, damit weiter Baeume gepflanzt werden.', 'click-a-tree' );
+			echo esc_html__( 'Your prepaid balance is low. Top it up so trees keep being planted.', 'click-a-tree' );
 			echo '</p></div>';
 		}
 
 		echo '<div class="clickatree-impact-cards">';
 
 		self::render_card(
-			__( 'Gepflanzte Baeume', 'click-a-tree' ),
+			__( 'Trees planted', 'click-a-tree' ),
 			number_format_i18n( $stats['trees'] ),
-			$stats['trees'] > 0 ? '' : __( 'Noch keine Baeume gepflanzt.', 'click-a-tree' )
+			$stats['trees'] > 0 ? '' : __( 'No trees planted yet.', 'click-a-tree' )
 		);
 
 		if ( null !== $stats['co2_kg'] ) {
 			self::render_card(
-				__( 'Gebundenes CO2', 'click-a-tree' ),
+				__( 'CO2 captured', 'click-a-tree' ),
 				number_format_i18n( $stats['co2_kg'] ) . ' kg'
 			);
 		}
 
 		self::render_card(
-			__( 'Deine Marge', 'click-a-tree' ),
+			__( 'Your margin', 'click-a-tree' ),
 			self::format_money( $stats['earnings'], $stats['currency'] )
 		);
 
 		self::render_card(
-			__( 'Prepaid-Guthaben', 'click-a-tree' ),
+			__( 'Prepaid balance', 'click-a-tree' ),
 			self::format_money( $stats['balance'], $stats['currency'] ),
 			'',
 			$stats['low_balance'] ? 'clickatree-card--warn' : ''
@@ -430,12 +430,12 @@ class Click_A_Tree_Impact {
 
 			if ( $timestamp ) {
 				printf(
-					/* translators: %s: Datum/Uhrzeit der letzten Aktualisierung. */
-					esc_html__( 'Stand: %s', 'click-a-tree' ),
+					/* translators: %s: date and time of the last update. */
+					esc_html__( 'As of: %s', 'click-a-tree' ),
 					esc_html(
 						sprintf(
-							/* translators: 1: Datum, 2: Uhrzeit. */
-							_x( '%1$s um %2$s', 'Datum um Uhrzeit', 'click-a-tree' ),
+							/* translators: 1: date, 2: time. */
+							_x( '%1$s at %2$s', 'date at time', 'click-a-tree' ),
 							date_i18n( get_option( 'date_format' ), $timestamp ),
 							date_i18n( get_option( 'time_format' ), $timestamp )
 						)
@@ -445,7 +445,7 @@ class Click_A_Tree_Impact {
 			}
 		}
 
-		echo '<a href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Jetzt aktualisieren', 'click-a-tree' ) . '</a>';
+		echo '<a href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh now', 'click-a-tree' ) . '</a>';
 		echo '</p>';
 	}
 }

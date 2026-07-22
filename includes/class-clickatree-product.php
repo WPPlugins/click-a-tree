@@ -118,14 +118,14 @@ class Click_A_Tree_Product {
 		}
 
 		$product = new WC_Product_Simple();
-		$product->set_name( __( 'Einen Baum pflanzen', 'click-a-tree' ) );
+		$product->set_name( __( 'Plant a tree', 'click-a-tree' ) );
 		$product->set_status( 'publish' );
 		$product->set_catalog_visibility( 'hidden' );
 		$product->set_regular_price( self::get_price() );
 		$product->set_virtual( true );
 		$product->set_sold_individually( false );
 		$product->set_description(
-			__( 'Mit Click A Tree pflanzt du zu deiner Bestellung einen echten Baum.', 'click-a-tree' )
+			__( 'With Click A Tree, a real tree gets planted along with your order.', 'click-a-tree' )
 		);
 		$product->update_meta_data( self::PRODUCT_FLAG, 'yes' );
 

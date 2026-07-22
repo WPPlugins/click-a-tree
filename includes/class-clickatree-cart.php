@@ -84,8 +84,8 @@ class Click_A_Tree_Cart {
 				'nonce'   => wp_create_nonce( self::NONCE_ACTION ),
 				'context' => is_checkout() ? 'checkout' : 'cart',
 				'i18n'    => array(
-					'error'        => __( 'Es ist ein Fehler aufgetreten.', 'click-a-tree' ),
-					'networkError' => __( 'Netzwerkfehler. Bitte erneut versuchen.', 'click-a-tree' ),
+					'error'        => __( 'Something went wrong.', 'click-a-tree' ),
+					'networkError' => __( 'Network error. Please try again.', 'click-a-tree' ),
 				),
 			)
 		);
@@ -164,12 +164,12 @@ class Click_A_Tree_Cart {
 			<span class="clickatree-widget__icon" aria-hidden="true">&#127795;</span>
 			<div class="clickatree-widget__body">
 				<strong class="clickatree-widget__title">
-					<?php echo esc_html__( 'Pflanze einen Baum mit deiner Bestellung', 'click-a-tree' ); ?>
+					<?php echo esc_html__( 'Plant a tree with your order', 'click-a-tree' ); ?>
 				</strong>
 				<p class="clickatree-widget__desc">
 					<?php
-					/* translators: %s: formatierter Preis pro Baum. */
-					printf( esc_html__( 'Je Baum %s. Wir pflanzen ihn fuer dich.', 'click-a-tree' ), wp_kses_post( $price_html ) );
+					/* translators: %s: placeholder for the price span. */
+					printf( esc_html__( '%s per tree. We plant it for you.', 'click-a-tree' ), wp_kses_post( $price_html ) );
 					?>
 				</p>
 
@@ -177,8 +177,8 @@ class Click_A_Tree_Cart {
 					<p class="clickatree-widget__status">
 						<?php
 						printf(
-							/* translators: 1: Anzahl Baeume, 2: formatierte Summe. */
-							esc_html( _n( '%1$s Baum dabei (%2$s)', '%1$s Baeume dabei (%2$s)', $count, 'click-a-tree' ) ),
+							/* translators: 1: number of trees, 2: formatted total. */
+							esc_html( _n( '%1$s tree in your order (%2$s)', '%1$s trees in your order (%2$s)', $count, 'click-a-tree' ) ),
 							esc_html( number_format_i18n( $count ) ),
 							wp_kses_post( $total_html )
 						);
@@ -188,20 +188,20 @@ class Click_A_Tree_Cart {
 
 				<div class="clickatree-widget__controls">
 					<label class="screen-reader-text" for="clickatree-widget-qty">
-						<?php echo esc_html__( 'Anzahl Baeume', 'click-a-tree' ); ?>
+						<?php echo esc_html__( 'Number of trees', 'click-a-tree' ); ?>
 					</label>
 					<input type="number" min="0" step="1" id="clickatree-widget-qty"
 						class="clickatree-widget__qty" value="<?php echo esc_attr( max( 1, $count ) ); ?>" />
 					<button type="button" class="clickatree-widget__btn button">
 						<?php
 						echo $count > 0
-							? esc_html__( 'Aktualisieren', 'click-a-tree' )
-							: esc_html__( 'Baum hinzufuegen', 'click-a-tree' );
+							? esc_html__( 'Update', 'click-a-tree' )
+							: esc_html__( 'Add a tree', 'click-a-tree' );
 						?>
 					</button>
 					<?php if ( $count > 0 ) : ?>
 						<button type="button" class="clickatree-widget__remove">
-							<?php echo esc_html__( 'Entfernen', 'click-a-tree' ); ?>
+							<?php echo esc_html__( 'Remove', 'click-a-tree' ); ?>
 						</button>
 					<?php endif; ?>
 				</div>
@@ -234,11 +234,11 @@ class Click_A_Tree_Cart {
 		$product_id = self::get_product_id();
 
 		if ( ! $product_id ) {
-			wp_send_json_error( array( 'message' => __( 'Baum-Produkt nicht gefunden.', 'click-a-tree' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Tree product not found.', 'click-a-tree' ) ) );
 		}
 
 		if ( ! WC()->cart ) {
-			wp_send_json_error( array( 'message' => __( 'Warenkorb nicht verfuegbar.', 'click-a-tree' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Cart is not available.', 'click-a-tree' ) ) );
 		}
 
 		$quantity = isset( $_POST['quantity'] ) ? absint( wp_unslash( $_POST['quantity'] ) ) : 0;
@@ -254,7 +254,7 @@ class Click_A_Tree_Cart {
 			$added = WC()->cart->add_to_cart( $product_id, $quantity );
 
 			if ( ! $added ) {
-				wp_send_json_error( array( 'message' => __( 'Baum konnte nicht hinzugefuegt werden.', 'click-a-tree' ) ) );
+				wp_send_json_error( array( 'message' => __( 'The tree could not be added.', 'click-a-tree' ) ) );
 			}
 		}
 

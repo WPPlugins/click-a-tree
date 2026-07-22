@@ -4,7 +4,7 @@ Tags: tree planting, carbon offset, sustainability, climate, checkout
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,7 +98,17 @@ section for the exact list of what is sent and when.
 
 Yes. The widget works with both the classic (shortcode) and the block based cart and checkout.
 
+= In which languages is the plugin available? =
+
+English and German. The plugin follows your WordPress language setting, so it switches automatically
+when you change the site language under Settings, General, or your own language in your user profile.
+Nothing needs to be configured in the plugin itself.
+
 == Changelog ==
+
+= 0.1.2 =
+* The plugin now speaks English by default and ships a German translation. WordPress picks the language from your site or user setting, so you can switch between them in the normal WordPress settings.
+* Fixed: the cart and checkout block widget did not load translations at all, so it always stayed in the source language.
 
 = 0.1.1 =
 * Include the readable block source (src) and the build configuration in the plugin, and document the build in the readme.

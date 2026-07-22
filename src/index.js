@@ -92,16 +92,16 @@ const ClickATreeWidget = () => {
 				<div className="clickatree-block__body">
 					<strong className="clickatree-block__title">
 						{ __(
-							'Pflanze einen Baum mit deiner Bestellung',
+							'Plant a tree with your order',
 							'click-a-tree'
 						) }
 					</strong>
 					<p className="clickatree-block__desc">
 						{ createInterpolateElement(
 							sprintf(
-								/* translators: %s: Platzhalter fuer den Preis-Span. */
+								/* translators: %s: placeholder for the price span. */
 								__(
-									'Je Baum %s. Wir pflanzen ihn fuer dich.',
+									'%s per tree. We plant it for you.',
 									'click-a-tree'
 								),
 								'<price/>'
@@ -122,10 +122,10 @@ const ClickATreeWidget = () => {
 					{ count > 0 && (
 						<p className="clickatree-block__status">
 							{ sprintf(
-								/* translators: %d: Anzahl Baeume. */
+								/* translators: %d: number of trees. */
 								_n(
-									'%d Baum in deiner Bestellung.',
-									'%d Baeume in deiner Bestellung.',
+									'%d tree in your order.',
+									'%d trees in your order.',
 									count,
 									'click-a-tree'
 								),
@@ -142,7 +142,7 @@ const ClickATreeWidget = () => {
 							value={ qty }
 							disabled={ busy }
 							onChange={ ( e ) => setQty( e.target.value ) }
-							aria-label={ __( 'Anzahl Baeume', 'click-a-tree' ) }
+							aria-label={ __( 'Number of trees', 'click-a-tree' ) }
 						/>
 						<button
 							type="button"
@@ -151,8 +151,8 @@ const ClickATreeWidget = () => {
 							onClick={ onApply }
 						>
 							{ count > 0
-								? __( 'Aktualisieren', 'click-a-tree' )
-								: __( 'Baum hinzufuegen', 'click-a-tree' ) }
+								? __( 'Update', 'click-a-tree' )
+								: __( 'Add a tree', 'click-a-tree' ) }
 						</button>
 						{ count > 0 && (
 							<button
@@ -161,7 +161,7 @@ const ClickATreeWidget = () => {
 								disabled={ busy }
 								onClick={ onRemove }
 							>
-								{ __( 'Entfernen', 'click-a-tree' ) }
+								{ __( 'Remove', 'click-a-tree' ) }
 							</button>
 						) }
 					</div>

@@ -127,7 +127,7 @@ class Click_A_Tree_Fulfillment {
 
 		if ( '' === $api_key ) {
 			$order->add_order_note(
-				__( 'Click A Tree: Baum-Meldung uebersprungen - es ist kein API-Key hinterlegt.', 'click-a-tree' )
+				__( 'Click A Tree: tree report skipped, no API key is stored.', 'click-a-tree' )
 			);
 			return;
 		}
@@ -175,7 +175,7 @@ class Click_A_Tree_Fulfillment {
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: Fehlermeldung. */
-					__( 'Click A Tree: Baum-Meldung fehlgeschlagen (%s). Wird beim naechsten Statuswechsel erneut versucht.', 'click-a-tree' ),
+					__( 'Click A Tree: tree report failed (%s). It will be retried on the next status change.', 'click-a-tree' ),
 					$response->get_error_message()
 				)
 			);
@@ -189,7 +189,7 @@ class Click_A_Tree_Fulfillment {
 			$order->add_order_note(
 				sprintf(
 					/* translators: %d: HTTP-Statuscode. */
-					__( 'Click A Tree: Baum-Meldung abgelehnt (HTTP %d). Wird erneut versucht.', 'click-a-tree' ),
+					__( 'Click A Tree: tree report rejected (HTTP %d). It will be retried.', 'click-a-tree' ),
 					$code
 				)
 			);
@@ -200,10 +200,10 @@ class Click_A_Tree_Fulfillment {
 		$order->update_meta_data( self::META_REPORTED, current_time( 'mysql' ) );
 		$order->add_order_note(
 			sprintf(
-				/* translators: %d: Anzahl Baeume. */
+				/* translators: %d: number of trees. */
 				_n(
-					'Click A Tree: %d Baum gemeldet.',
-					'Click A Tree: %d Baeume gemeldet.',
+					'Click A Tree: %d tree reported.',
+					'Click A Tree: %d trees reported.',
 					$trees,
 					'click-a-tree'
 				),
