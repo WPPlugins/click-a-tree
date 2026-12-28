@@ -4,12 +4,23 @@
  * Fuegt per Slot-Fill (ExperimentalOrderMeta) ein "Baum hinzufuegen"-Widget in den Block-basierten
  * Warenkorb UND Checkout ein. Mutiert den Warenkorb ueber die offiziellen cartStore-Actions
  * (add/change/remove), sodass der Client-State automatisch synchron bleibt.
+ *
+ * Klassisches JSX ueber wp.element: Die automatische Variante baute react/jsx-runtime fest ins Bundle
+ * ein (bricht mit React 19), als WordPress-Skript gibt es sie erst ab 6.6.
+ *
+ * @jsxRuntime classic
+ * @jsx createElement
  */
 import { registerPlugin } from '@wordpress/plugins';
 import { ExperimentalOrderMeta } from '@woocommerce/blocks-checkout';
 import { cartStore } from '@woocommerce/block-data';
 import { useSelect, useDispatch } from '@wordpress/data';
-import { useState, useEffect, createInterpolateElement } from '@wordpress/element';
+import {
+	createElement,
+	useState,
+	useEffect,
+	createInterpolateElement,
+} from '@wordpress/element';
 import { getSetting } from '@woocommerce/settings';
 import { __, sprintf, _n } from '@wordpress/i18n';
 import './style.scss';

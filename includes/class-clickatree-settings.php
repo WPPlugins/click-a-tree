@@ -153,7 +153,7 @@ class Click_A_Tree_Settings {
 
 		// Transparenz-/Consent-Hinweis fuer den phone-home an den CAT-Server (wordpress.org-Guideline 7).
 		echo '<p class="description">';
-		echo esc_html__( 'Data transfer: once an API key is stored, this plugin reports paid tree orders to the Click A Tree service (api.clickatree.com) so the trees get planted. It sends your shop URL, a one way hash of the order ID, the number and amount of trees, and the currency. Opening the impact page sends your shop URL to retrieve your figures. No personal customer data is transmitted. Without an API key, nothing is sent.', 'click-a-tree' );
+		echo esc_html__( 'Data transfer: once an API key is stored, this plugin reports paid tree orders to the Click A Tree service (api.clickatree.com) so the trees get planted. It sends your shop URL, a one way hash of the order ID, the number and amount of trees, and the currency. To check the connection (when you save a new key, once an hour, when you open this page and on request) and to load the figures on the impact page, it sends your shop URL. No personal customer data is transmitted. Without an API key, nothing is sent.', 'click-a-tree' );
 		echo ' ';
 		echo wp_kses_post(
 			sprintf(
@@ -178,7 +178,7 @@ class Click_A_Tree_Settings {
 			esc_attr( $value )
 		);
 		echo '<p class="description">';
-		echo esc_html__( 'Connects your shop to Click A Tree. The active connection check follows once the Click A Tree backend is live.', 'click-a-tree' );
+		echo esc_html__( 'Connects your shop to Click A Tree. A new key is checked as soon as you save it.', 'click-a-tree' );
 		echo '</p>';
 	}
 
@@ -209,10 +209,13 @@ class Click_A_Tree_Settings {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
+
+		Click_A_Tree_Connection::maybe_check_on_page();
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'Click A Tree', 'click-a-tree' ); ?></h1>
 			<?php settings_errors(); ?>
+			<?php Click_A_Tree_Connection::render_status(); ?>
 			<form method="post" action="options.php">
 				<?php
 				settings_fields( self::SETTINGS_GROUP );

@@ -2,9 +2,9 @@
 Contributors: melsen
 Tags: tree planting, carbon offset, sustainability, climate, checkout
 Requires at least: 6.4
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,15 +25,14 @@ model, see "External services" below). A free Click A Tree account and an API ke
 * Adds a hidden, virtual "tree" product (price configurable, default 5.00). One item = one tree.
 * Shows an "add a tree" widget in both the classic and the block based cart and checkout.
 * Reports paid orders that contain trees to Click A Tree so the trees get planted (HMAC signed request).
-* Shows an impact dashboard in the WordPress admin: trees planted, CO2, your margin and your prepaid balance.
+* Shows an impact dashboard in the WordPress admin: trees planted, CO2 and your margin.
 * An onboarding page under WooCommerce to store your API key and set the tree price.
 
 = What works without a Click A Tree account =
 
-You can install the plugin, set the tree price, and see the tree product and the cart and checkout widget
-in your shop right away. No data is ever sent anywhere until you enter an API key. The external service is
-only needed for the part it is responsible for: actually planting the trees, issuing certificates and
-returning your impact statistics.
+You can install the plugin and set the tree price. Trees are offered to your customers only while the
+connection to Click A Tree works, so nobody pays for a tree that cannot be planted. No data is ever sent
+anywhere until you enter an API key.
 
 = Source code and build =
 
@@ -46,8 +45,8 @@ minified or obfuscated beyond this standard build step.
 == External services ==
 
 This plugin connects to the Click A Tree API at https://api.clickatree.com, a service operated by
-Click A Tree. The connection is used for two things: to report purchased trees so they can be planted,
-and to show your shop's impact statistics in the admin.
+Click A Tree. The connection is used for three things: to report purchased trees so they can be planted,
+to show your shop's impact statistics in the admin, and to check that the connection works.
 
 What data is sent, and when:
 
@@ -55,7 +54,10 @@ What data is sent, and when:
    the plugin sends: your shop URL, a one way hash of the order ID, the number of trees, the tree amount and
    the order currency. This is what tells Click A Tree to plant the trees for that order.
 2. When you open the "Click A Tree Impact" page in the WordPress admin, the plugin sends your shop URL to
-   retrieve your aggregated impact statistics (trees, CO2, margin, prepaid balance).
+   retrieve your aggregated impact statistics (trees, CO2, margin).
+3. To check the connection, the plugin sends the same request (your shop URL) when you save a new API key,
+   when you click "Check connection now", when you open the settings page and the last check is older than an
+   hour, and once an hour while a key is stored.
 
 No personal data of your customers is transmitted. An order is identified only by a one way hash, never by
 customer name, address or email. Nothing is sent until you enter your Click A Tree API key on the settings
@@ -71,8 +73,8 @@ This service is provided by Click A Tree. By using it you agree to their terms a
 1. Install and activate the plugin. WooCommerce must be installed and active.
 2. Go to WooCommerce > Click A Tree.
 3. Enter your Click A Tree API key and, if you want, change the price per tree.
-4. That is it. The "add a tree" widget now appears in your cart and checkout, and paid orders with trees are
-   reported to Click A Tree automatically.
+4. The plugin checks a new key as soon as you save it. Once it says "Connected", the "add a tree" widget appears
+   in your cart and checkout, and paid orders with trees are reported to Click A Tree automatically.
 
 You can follow your results any time under WooCommerce > Click A Tree Impact.
 
@@ -80,14 +82,18 @@ You can follow your results any time under WooCommerce > Click A Tree Impact.
 
 = Do I need a Click A Tree account? =
 
-Yes, for the trees to actually be planted. You can install the plugin and set everything up without one, but
-the planting, the certificates and the impact statistics run on the Click A Tree service, which needs a free
-account and an API key.
+Yes. The planting, the certificates and the impact statistics run on the Click A Tree service, which needs a
+free account and an API key. Without a working key, no trees are offered in your shop.
 
 = Who pays for the tree? =
 
 The customer. They add the tree to their order and pay for it in your normal checkout. You keep a margin and
-Click A Tree is paid for the planting out of your prepaid balance.
+Click A Tree sends you a monthly invoice for the trees.
+
+= Why does the widget not appear in my cart? =
+
+Trees are only offered while the connection to Click A Tree works. Open WooCommerce > Click A Tree: the page
+shows the connection status and the reason if something is wrong.
 
 = Is any customer data sent to Click A Tree? =
 
@@ -105,6 +111,14 @@ when you change the site language under Settings, General, or your own language 
 Nothing needs to be configured in the plugin itself.
 
 == Changelog ==
+
+= 0.2.0 =
+* Trees are only offered while the connection to Click A Tree works. A new API key is checked when you save it, once an hour and on request, and the settings page shows the result.
+* A tree that is already in a cart is removed with a notice if the connection fails.
+* When the plugin is deactivated, the tree product is set to draft, so trees cannot be bought without being reported.
+* Removed the prepaid balance from the impact page. Click A Tree sends a monthly invoice.
+* The cart and checkout block widget no longer bundles its own copy of a React helper file.
+* The shop is always identified by its stored site address, independent of language plugins.
 
 = 0.1.3 =
 * Fixed: the German singular forms were missing, so a cart with exactly one tree still showed the English sentence.
@@ -126,6 +140,9 @@ Nothing needs to be configured in the plugin itself.
 * Onboarding settings page (API key and tree price) under the WooCommerce menu.
 
 == Upgrade Notice ==
+
+= 0.2.0 =
+Trees are only offered once your API key has been checked successfully.
 
 = 0.1.0 =
 Initial release.

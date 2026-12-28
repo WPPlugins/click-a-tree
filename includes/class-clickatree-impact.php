@@ -3,7 +3,7 @@
  * Impact-Anzeige im WP-Admin (liest die CAT-API).
  *
  * Legt unter dem WooCommerce-Menue eine eigene Seite an, die dem Haendler seine Zahlen zeigt:
- * gepflanzte Baeume, gebundenes CO2, verdiente Marge und das Prepaid-Guthaben bei Click A Tree.
+ * gepflanzte Baeume, gebundenes CO2 und verdiente Marge.
  * Die Werte kommen per signiertem GET vom CAT-Server. Wie bei der Baum-Meldung (M4) ist der Endpoint
  * konfigurierbar (Konstante + Filter), damit gegen einen Mock getestet werden kann, bevor das echte
  * CAT-Backend steht. Die Antwort wird kurz gecacht, damit nicht jeder Admin-Aufruf einen externen
@@ -155,7 +155,7 @@ class Click_A_Tree_Impact {
 	}
 
 	/**
-	 * Ruft die Impact-Zahlen signiert vom CAT-Server ab.
+	 * Ruft die Impact-Zahlen signiert vom CAT-Server ab und haelt fest, ob die Verbindung steht.
 	 *
 	 * Authentifizierung wie bei der Baum-Meldung: HMAC-SHA256 ueber "shop|zeitstempel" mit dem
 	 * API-Key als Secret. Der Schluessel wird also nie im Klartext uebertragen; der Zeitstempel
@@ -164,13 +164,13 @@ class Click_A_Tree_Impact {
 	 * @return array|WP_Error
 	 */
 	protected static function fetch_remote() {
-		$api_key = get_option( Click_A_Tree_Settings::OPTION_API_KEY, '' );
+		$api_key = Click_A_Tree_Connection::api_key();
 
 		if ( '' === $api_key ) {
 			return new WP_Error( 'clickatree_no_key', __( 'No API key is stored.', 'click-a-tree' ) );
 		}
 
-		$shop      = home_url();
+		$shop      = Click_A_Tree_Connection::shop_url();
 		$timestamp = (string) time();
 		$signature = hash_hmac( 'sha256', $shop . '|' . $timestamp, $api_key );
 		$url       = add_query_arg( 'shop', $shop, self::get_endpoint() );
@@ -188,12 +188,16 @@ class Click_A_Tree_Impact {
 		);
 
 		if ( is_wp_error( $response ) ) {
+			Click_A_Tree_Connection::record_failure( $api_key, 0, $response->get_error_message() );
+
 			return $response;
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 
 		if ( $code < 200 || $code >= 300 ) {
+			Click_A_Tree_Connection::record_failure( $api_key, $code, 'HTTP ' . $code );
+
 			return new WP_Error(
 				'clickatree_http_error',
 				sprintf(
@@ -206,9 +210,15 @@ class Click_A_Tree_Impact {
 
 		$raw = json_decode( wp_remote_retrieve_body( $response ), true );
 
-		if ( ! is_array( $raw ) ) {
-			return new WP_Error( 'clickatree_bad_response', __( 'The server response could not be read.', 'click-a-tree' ) );
+		// Ein 200 allein beweist nichts (z. B. Hinweisseite eines Hosters), die Baumzahl muss da sein.
+		if ( ! is_array( $raw ) || ! isset( $raw['trees'] ) ) {
+			$message = __( 'The server response could not be read.', 'click-a-tree' );
+			Click_A_Tree_Connection::record_failure( $api_key, 0, $message );
+
+			return new WP_Error( 'clickatree_bad_response', $message );
 		}
+
+		Click_A_Tree_Connection::record( $api_key, Click_A_Tree_Connection::STATUS_OK );
 
 		return self::normalize( $raw );
 	}
@@ -229,18 +239,11 @@ class Click_A_Tree_Impact {
 			$currency = get_woocommerce_currency();
 		}
 
-		$balance = isset( $raw['balance'] ) ? (float) $raw['balance'] : 0.0;
-
-		// Niedrig-Guthaben: entweder vom Server geflaggt oder Guthaben aufgebraucht.
-		$low_balance = ! empty( $raw['low_balance'] ) || $balance <= 0;
-
 		return array(
 			'trees'       => isset( $raw['trees'] ) ? absint( $raw['trees'] ) : 0,
 			'co2_kg'      => isset( $raw['co2_kg'] ) ? (float) $raw['co2_kg'] : null,
 			'earnings'    => isset( $raw['earnings'] ) ? (float) $raw['earnings'] : 0.0,
 			'currency'    => $currency,
-			'balance'     => $balance,
-			'low_balance' => (bool) $low_balance,
 			'updated_at'  => isset( $raw['updated_at'] ) ? sanitize_text_field( (string) $raw['updated_at'] ) : '',
 		);
 	}
@@ -344,12 +347,6 @@ class Click_A_Tree_Impact {
 	 * @return void
 	 */
 	protected static function render_stats( $stats ) {
-		if ( $stats['low_balance'] ) {
-			echo '<div class="notice notice-warning inline"><p>';
-			echo esc_html__( 'Your prepaid balance is low. Top it up so trees keep being planted.', 'click-a-tree' );
-			echo '</p></div>';
-		}
-
 		echo '<div class="clickatree-impact-cards">';
 
 		self::render_card(
@@ -370,13 +367,6 @@ class Click_A_Tree_Impact {
 			self::format_money( $stats['earnings'], $stats['currency'] )
 		);
 
-		self::render_card(
-			__( 'Prepaid balance', 'click-a-tree' ),
-			self::format_money( $stats['balance'], $stats['currency'] ),
-			'',
-			$stats['low_balance'] ? 'clickatree-card--warn' : ''
-		);
-
 		echo '</div>';
 
 		self::render_footer( $stats );
@@ -388,13 +378,10 @@ class Click_A_Tree_Impact {
 	 * @param string $label      Beschriftung.
 	 * @param string $value      Wert (bereits formatiert).
 	 * @param string $hint       Optionaler Zusatztext.
-	 * @param string $extra_class Optionale zusaetzliche CSS-Klasse.
 	 * @return void
 	 */
-	protected static function render_card( $label, $value, $hint = '', $extra_class = '' ) {
-		$class = 'clickatree-card' . ( '' !== $extra_class ? ' ' . $extra_class : '' );
-
-		echo '<div class="' . esc_attr( $class ) . '">';
+	protected static function render_card( $label, $value, $hint = '' ) {
+		echo '<div class="clickatree-card">';
 		echo '<div class="clickatree-card__label">' . esc_html( $label ) . '</div>';
 		echo '<div class="clickatree-card__value">' . esc_html( $value ) . '</div>';
 

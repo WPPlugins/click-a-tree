@@ -20,10 +20,6 @@
 	box-shadow: 0 1px 1px rgba( 0, 0, 0, 0.04 );
 }
 
-.clickatree-card--warn {
-	border-left-color: #d63638;
-}
-
 .clickatree-card__label {
 	color: #646970;
 	font-size: 12px;

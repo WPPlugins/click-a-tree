@@ -56,7 +56,7 @@ class Click_A_Tree_Cart {
 			return;
 		}
 
-		if ( ! self::get_product_id() ) {
+		if ( ! self::get_product_id() || ! Click_A_Tree_Connection::is_ready() ) {
 			return;
 		}
 
@@ -146,7 +146,7 @@ class Click_A_Tree_Cart {
 	public static function render_widget() {
 		$product_id = self::get_product_id();
 
-		if ( ! $product_id ) {
+		if ( ! $product_id || ! Click_A_Tree_Connection::is_ready() ) {
 			return;
 		}
 
@@ -235,6 +235,10 @@ class Click_A_Tree_Cart {
 
 		if ( ! $product_id ) {
 			wp_send_json_error( array( 'message' => __( 'Tree product not found.', 'click-a-tree' ) ) );
+		}
+
+		if ( ! Click_A_Tree_Connection::is_ready() ) {
+			wp_send_json_error( array( 'message' => __( 'Trees are not available right now.', 'click-a-tree' ) ) );
 		}
 
 		if ( ! WC()->cart ) {

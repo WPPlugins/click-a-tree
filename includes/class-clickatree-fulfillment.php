@@ -142,8 +142,8 @@ class Click_A_Tree_Fulfillment {
 		set_transient( $lock_key, 1, MINUTE_IN_SECONDS );
 
 		$payload = array(
-			'shop'       => home_url(),
-			'order_hash' => hash( 'sha256', home_url() . '|' . $order->get_id() ),
+			'shop'       => Click_A_Tree_Connection::shop_url(),
+			'order_hash' => hash( 'sha256', Click_A_Tree_Connection::shop_url() . '|' . $order->get_id() ),
 			'trees'      => $trees,
 			'amount'     => round( self::tree_amount( $order ), wc_get_price_decimals() ),
 			'currency'   => $order->get_currency(),
@@ -172,6 +172,7 @@ class Click_A_Tree_Fulfillment {
 
 		if ( is_wp_error( $response ) ) {
 			delete_transient( $lock_key );
+			Click_A_Tree_Connection::record_failure( $api_key, 0, $response->get_error_message() );
 			$order->add_order_note(
 				sprintf(
 					/* translators: %s: Fehlermeldung. */
@@ -186,6 +187,12 @@ class Click_A_Tree_Fulfillment {
 
 		if ( $code < 200 || $code >= 300 ) {
 			delete_transient( $lock_key );
+
+			// Nicht weiter verkaufen, bis die naechste Pruefung klappt. Nur 400 betrifft allein diese Bestellung.
+			if ( 400 !== $code ) {
+				Click_A_Tree_Connection::record_failure( $api_key, $code, 'HTTP ' . $code );
+			}
+
 			$order->add_order_note(
 				sprintf(
 					/* translators: %d: HTTP-Statuscode. */

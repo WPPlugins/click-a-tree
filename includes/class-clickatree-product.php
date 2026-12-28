@@ -30,6 +30,11 @@ class Click_A_Tree_Product {
 	const OPTION_TREE_PRICE = 'clickatree_tree_price';
 
 	/**
+	 * Option: Das Plugin hat das Produkt bei der Deaktivierung auf Entwurf gesetzt.
+	 */
+	const OPTION_PAUSED = 'clickatree_product_paused';
+
+	/**
 	 * Standardpreis pro Baum (EUR), falls der Haendler nichts anderes setzt.
 	 */
 	const DEFAULT_PRICE = '5.00';
@@ -136,6 +141,38 @@ class Click_A_Tree_Product {
 		}
 
 		return (int) $product_id;
+	}
+
+	/**
+	 * Nimmt das Baum-Produkt aus dem Verkauf (Deaktivierung). Sonst waere der Baum weiter kaufbar,
+	 * ohne dass ihn jemand meldet.
+	 *
+	 * @return void
+	 */
+	public static function pause() {
+		$product = self::get_product();
+
+		if ( $product && 'publish' === $product->get_status() ) {
+			$product->set_status( 'draft' );
+			$product->save();
+			update_option( self::OPTION_PAUSED, 'yes' );
+		}
+	}
+
+	/**
+	 * Macht pause() rueckgaengig. Laeuft bei admin_init, weil WooCommerce bei der Aktivierung noch
+	 * fehlen kann. Einen Entwurf, den der Haendler selbst gesetzt hat, laesst es in Ruhe.
+	 *
+	 * @return void
+	 */
+	public static function resume() {
+		$product = 'yes' === get_option( self::OPTION_PAUSED ) ? self::get_product() : null;
+
+		if ( $product ) {
+			$product->set_status( 'publish' );
+			$product->save();
+			delete_option( self::OPTION_PAUSED );
+		}
 	}
 
 	/**

@@ -2,12 +2,12 @@
 /**
  * Plugin Name:       Click A Tree
  * Description:       Tree planting upsell for WooCommerce: customers add a real tree at checkout, you keep the margin. Click A Tree plants the tree and handles the rest.
- * Version:           0.1.3
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 8.3
- * WC tested up to:   10.9
+ * WC tested up to:   11.4
  * Author:            Click A Tree
  * Author URI:        https://clickatree.com
  * License:           GPL-2.0-or-later
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin-Konstanten.
-define( 'CLICK_A_TREE_VERSION', '0.1.3' );
+define( 'CLICK_A_TREE_VERSION', '0.2.0' );
 define( 'CLICK_A_TREE_FILE', __FILE__ );
 define( 'CLICK_A_TREE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CLICK_A_TREE_URL', plugin_dir_url( __FILE__ ) );
@@ -73,6 +73,7 @@ function clickatree_bootstrap() {
 
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-product.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-settings.php';
+	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-connection.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-cart.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-fulfillment.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-impact.php';
@@ -80,8 +81,12 @@ function clickatree_bootstrap() {
 	// M1: Onboarding/Einstellungen (API-Key + Preis).
 	Click_A_Tree_Settings::init();
 
+	// Verbindungspruefung: ohne gepruefte Verbindung wird kein Baum verkauft.
+	Click_A_Tree_Connection::init();
+
 	// M1: Baum-Produkt selbstheilend sicherstellen (auch falls es geloescht wurde).
 	add_action( 'admin_init', array( 'Click_A_Tree_Product', 'ensure_product' ) );
+	add_action( 'admin_init', array( 'Click_A_Tree_Product', 'resume' ) );
 
 	// M2: Cart-/Checkout-Widget (Baum hinzufuegen, Classic).
 	Click_A_Tree_Cart::init();
@@ -129,9 +134,43 @@ function clickatree_activate() {
 
 	if ( class_exists( 'WC_Product_Simple' ) ) {
 		Click_A_Tree_Product::ensure_product();
+		Click_A_Tree_Product::resume();
 	}
 }
 register_activation_hook( __FILE__, 'clickatree_activate' );
+
+/**
+ * Deaktivierung: entfernt die stuendliche Verbindungspruefung und nimmt das Baum-Produkt aus dem Verkauf.
+ *
+ * @param bool $network_wide Netzwerkweit (Multisite): dann in jedem Shop.
+ * @return void
+ */
+function clickatree_deactivate( $network_wide = false ) {
+	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-product.php';
+
+	$site_ids = is_multisite() && $network_wide
+		? get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		)
+		: array( get_current_blog_id() );
+
+	foreach ( $site_ids as $site_id ) {
+		if ( is_multisite() ) {
+			switch_to_blog( $site_id );
+		}
+
+		wp_clear_scheduled_hook( 'clickatree_check_connection' );
+		Click_A_Tree_Product::pause();
+
+		if ( is_multisite() ) {
+			restore_current_blog();
+		}
+	}
+}
+register_deactivation_hook( __FILE__, 'clickatree_deactivate' );
 
 /**
  * Admin-Hinweis, wenn WooCommerce fehlt.

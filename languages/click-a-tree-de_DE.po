@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Click A Tree 0.1.1\n"
+"Project-Id-Version: Click A Tree 0.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/click-a-tree\n"
 "Last-Translator: Click A Tree <marlin@clickatree.com>\n"
 "Language-Team: Click A Tree <marlin@clickatree.com>\n"
@@ -18,24 +18,25 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #. Author of the plugin
-#: click-a-tree.php
+#: click-a-tree.php:3
+#: click-a-tree.php:11
 #: includes/class-clickatree-settings.php:60
 #: includes/class-clickatree-settings.php:61
-#: includes/class-clickatree-settings.php:214
+#: includes/class-clickatree-settings.php:216
 msgid "Click A Tree"
 msgstr "Click A Tree"
 
 #. Description of the plugin
-#: click-a-tree.php
+#: click-a-tree.php:4
 msgid "Tree planting upsell for WooCommerce: customers add a real tree at checkout, you keep the margin. Click A Tree plants the tree and handles the rest."
 msgstr "Baumpflanz-Upsell für WooCommerce: Kundinnen und Kunden legen im Checkout einen echten Baum dazu, du behältst die Marge. Click A Tree pflanzt den Baum und kümmert sich um den Rest."
 
 #. Author URI of the plugin
-#: click-a-tree.php
+#: click-a-tree.php:12
 msgid "https://clickatree.com"
 msgstr "https://clickatree.com"
 
-#: click-a-tree.php:143
+#: click-a-tree.php:157
 msgid "Click A Tree requires WooCommerce. Please install and activate WooCommerce."
 msgstr "Click A Tree benötigt WooCommerce. Bitte installiere und aktiviere WooCommerce."
 
@@ -55,7 +56,7 @@ msgstr "Pflanze einen Baum mit deiner Bestellung"
 #. translators: %s: placeholder for the price span.
 #: includes/class-clickatree-cart.php:172
 #: src/index.js:103
-#, php-format,js-format
+#, js-format,php-format
 msgid "%s per tree. We plant it for you."
 msgstr "%s pro Baum. Wir pflanzen ihn für dich."
 
@@ -92,31 +93,69 @@ msgid "Tree product not found."
 msgstr "Baum-Produkt nicht gefunden."
 
 #: includes/class-clickatree-cart.php:241
+msgid "Trees are not available right now."
+msgstr "Bäume sind gerade nicht verfügbar."
+
+#: includes/class-clickatree-cart.php:245
 msgid "Cart is not available."
 msgstr "Der Warenkorb ist nicht verfügbar."
 
-#: includes/class-clickatree-cart.php:257
+#: includes/class-clickatree-cart.php:261
 msgid "The tree could not be added."
 msgstr "Der Baum konnte nicht hinzugefügt werden."
+
+#: includes/class-clickatree-connection.php:245
+msgid "Not connected. Trees appear in your cart and checkout once you have stored a valid API key."
+msgstr "Nicht verbunden. Bäume erscheinen in Warenkorb und Kasse, sobald du einen gültigen API-Key gespeichert hast."
+
+#: includes/class-clickatree-connection.php:247
+msgid "The connection has not been checked yet. Trees appear in your cart and checkout once the check succeeds."
+msgstr "Die Verbindung ist noch nicht geprüft. Bäume erscheinen in Warenkorb und Kasse, sobald die Prüfung klappt."
+
+#: includes/class-clickatree-connection.php:250
+msgid "Connected. Trees are offered in your cart and checkout."
+msgstr "Verbunden. Bäume werden in Warenkorb und Kasse angeboten."
+
+#. translators: %s: shop URL.
+#: includes/class-clickatree-connection.php:255
+#, php-format
+msgid "Not connected: Click A Tree did not accept this API key for %s. Please check the key and that your server clock is correct. No trees are offered until the connection works."
+msgstr "Nicht verbunden: Click A Tree hat diesen API-Key für %s nicht akzeptiert. Bitte prüfe den Key und ob die Uhr deines Servers richtig geht. Bis die Verbindung steht, werden keine Bäume angeboten."
+
+#. translators: %s: error message.
+#: includes/class-clickatree-connection.php:262
+#, php-format
+msgid "Not connected: Click A Tree could not be reached (%s). No trees are offered until the connection works. The plugin checks again every hour."
+msgstr "Nicht verbunden: Click A Tree war nicht erreichbar (%s). Bis die Verbindung steht, werden keine Bäume angeboten. Das Plugin prüft jede Stunde erneut."
+
+#. translators: %s: date and time of the last connection check.
+#: includes/class-clickatree-connection.php:273
+#, php-format
+msgid "Last checked: %s"
+msgstr "Zuletzt geprüft: %s"
+
+#: includes/class-clickatree-connection.php:283
+msgid "Check connection now"
+msgstr "Verbindung jetzt prüfen"
 
 #: includes/class-clickatree-fulfillment.php:130
 msgid "Click A Tree: tree report skipped, no API key is stored."
 msgstr "Click A Tree: Baum-Meldung übersprungen, es ist kein API-Key hinterlegt."
 
 #. translators: %s: Fehlermeldung.
-#: includes/class-clickatree-fulfillment.php:178
+#: includes/class-clickatree-fulfillment.php:179
 #, php-format
 msgid "Click A Tree: tree report failed (%s). It will be retried on the next status change."
 msgstr "Click A Tree: Baum-Meldung fehlgeschlagen (%s). Sie wird beim nächsten Statuswechsel erneut versucht."
 
 #. translators: %d: HTTP-Statuscode.
-#: includes/class-clickatree-fulfillment.php:192
+#: includes/class-clickatree-fulfillment.php:199
 #, php-format
 msgid "Click A Tree: tree report rejected (HTTP %d). It will be retried."
 msgstr "Click A Tree: Baum-Meldung abgelehnt (HTTP %d). Sie wird erneut versucht."
 
 #. translators: %d: number of trees.
-#: includes/class-clickatree-fulfillment.php:204
+#: includes/class-clickatree-fulfillment.php:211
 #, php-format
 msgid "Click A Tree: %d tree reported."
 msgid_plural "Click A Tree: %d trees reported."
@@ -125,7 +164,7 @@ msgstr[1] "Click A Tree: %d Bäume gemeldet."
 
 #: includes/class-clickatree-impact.php:90
 #: includes/class-clickatree-impact.php:91
-#: includes/class-clickatree-impact.php:289
+#: includes/class-clickatree-impact.php:292
 msgid "Click A Tree Impact"
 msgstr "Click A Tree Impact"
 
@@ -134,71 +173,63 @@ msgid "No API key is stored."
 msgstr "Es ist kein API-Key hinterlegt."
 
 #. translators: %d: HTTP status code.
-#: includes/class-clickatree-impact.php:201
+#: includes/class-clickatree-impact.php:205
 #, php-format
 msgid "The Click A Tree server responded with HTTP %d."
 msgstr "Der Click-A-Tree-Server hat mit HTTP %d geantwortet."
 
-#: includes/class-clickatree-impact.php:210
+#: includes/class-clickatree-impact.php:215
 msgid "The server response could not be read."
 msgstr "Die Antwort des Servers war nicht lesbar."
 
 #. translators: %s: link to the settings page.
-#: includes/class-clickatree-impact.php:317
+#: includes/class-clickatree-impact.php:320
 #, php-format
 msgid "Connect your shop to Click A Tree first, then your figures appear here. %s"
 msgstr "Verbinde zuerst deinen Shop mit Click A Tree, dann erscheinen hier deine Zahlen. %s"
 
-#: includes/class-clickatree-impact.php:318
+#: includes/class-clickatree-impact.php:321
 msgid "Go to settings"
 msgstr "Zu den Einstellungen"
 
-#: includes/class-clickatree-impact.php:330
+#: includes/class-clickatree-impact.php:333
 msgid "The current figures could not be loaded."
 msgstr "Die aktuellen Zahlen konnten nicht geladen werden."
 
-#: includes/class-clickatree-impact.php:335
+#: includes/class-clickatree-impact.php:338
 msgid "Showing the last known figures."
 msgstr "Angezeigt wird der zuletzt bekannte Stand."
 
-#: includes/class-clickatree-impact.php:349
-msgid "Your prepaid balance is low. Top it up so trees keep being planted."
-msgstr "Dein Prepaid-Guthaben ist niedrig. Lade es auf, damit weiter Bäume gepflanzt werden."
-
-#: includes/class-clickatree-impact.php:356
+#: includes/class-clickatree-impact.php:353
 msgid "Trees planted"
 msgstr "Gepflanzte Bäume"
 
-#: includes/class-clickatree-impact.php:358
+#: includes/class-clickatree-impact.php:355
 msgid "No trees planted yet."
 msgstr "Noch keine Bäume gepflanzt."
 
-#: includes/class-clickatree-impact.php:363
+#: includes/class-clickatree-impact.php:360
 msgid "CO2 captured"
 msgstr "Gebundenes CO2"
 
-#: includes/class-clickatree-impact.php:369
+#: includes/class-clickatree-impact.php:366
 msgid "Your margin"
 msgstr "Deine Marge"
 
-#: includes/class-clickatree-impact.php:374
-msgid "Prepaid balance"
-msgstr "Prepaid-Guthaben"
-
 #. translators: %s: date and time of the last update.
-#: includes/class-clickatree-impact.php:434
+#: includes/class-clickatree-impact.php:421
 #, php-format
 msgid "As of: %s"
 msgstr "Stand: %s"
 
 #. translators: 1: date, 2: time.
-#: includes/class-clickatree-impact.php:438
+#: includes/class-clickatree-impact.php:425
 #, php-format
 msgctxt "date at time"
 msgid "%1$s at %2$s"
 msgstr "%1$s um %2$s"
 
-#: includes/class-clickatree-impact.php:448
+#: includes/class-clickatree-impact.php:435
 msgid "Refresh now"
 msgstr "Jetzt aktualisieren"
 
@@ -231,8 +262,8 @@ msgid "Enter your Click A Tree API key and set what a tree costs at checkout."
 msgstr "Hinterlege deinen Click-A-Tree-API-Key und lege fest, was ein Baum im Checkout kostet."
 
 #: includes/class-clickatree-settings.php:156
-msgid "Data transfer: once an API key is stored, this plugin reports paid tree orders to the Click A Tree service (api.clickatree.com) so the trees get planted. It sends your shop URL, a one way hash of the order ID, the number and amount of trees, and the currency. Opening the impact page sends your shop URL to retrieve your figures. No personal customer data is transmitted. Without an API key, nothing is sent."
-msgstr "Datenübertragung: Sobald ein API-Key hinterlegt ist, meldet dieses Plugin bezahlte Baum-Bestellungen an den Click-A-Tree-Dienst (api.clickatree.com), damit die Bäume gepflanzt werden. Übertragen werden dabei die Shop-URL, ein Einweg-Hash der Bestell-ID, Anzahl und Betrag der Bäume sowie die Währung. Beim Öffnen der Impact-Seite wird die Shop-URL gesendet, um deine Zahlen abzurufen. Es werden keine personenbezogenen Kundendaten übertragen. Ohne API-Key wird nichts gesendet."
+msgid "Data transfer: once an API key is stored, this plugin reports paid tree orders to the Click A Tree service (api.clickatree.com) so the trees get planted. It sends your shop URL, a one way hash of the order ID, the number and amount of trees, and the currency. To check the connection (when you save a new key, once an hour, when you open this page and on request) and to load the figures on the impact page, it sends your shop URL. No personal customer data is transmitted. Without an API key, nothing is sent."
+msgstr "Datenübertragung: Sobald ein API-Key hinterlegt ist, meldet das Plugin bezahlte Baum-Bestellungen an den Dienst von Click A Tree (api.clickatree.com), damit die Bäume gepflanzt werden. Übertragen werden deine Shop-URL, ein Einweg-Hash der Bestell-ID, Anzahl und Betrag der Bäume sowie die Währung. Um die Verbindung zu prüfen (beim Speichern eines neuen Keys, einmal pro Stunde, beim Öffnen dieser Seite und auf Wunsch) und um die Zahlen auf der Impact-Seite zu laden, wird deine Shop-URL übertragen. Es werden keine personenbezogenen Kundendaten übertragen. Ohne API-Key wird nichts gesendet."
 
 #. translators: %s: link to the privacy policy.
 #: includes/class-clickatree-settings.php:161
@@ -245,8 +276,8 @@ msgid "Click A Tree privacy policy"
 msgstr "Datenschutzerklärung von Click A Tree"
 
 #: includes/class-clickatree-settings.php:181
-msgid "Connects your shop to Click A Tree. The active connection check follows once the Click A Tree backend is live."
-msgstr "Verbindet deinen Shop mit Click A Tree. Die aktive Verbindungsprüfung folgt, sobald das Click-A-Tree-Backend angebunden ist."
+msgid "Connects your shop to Click A Tree. A new key is checked as soon as you save it."
+msgstr "Verbindet deinen Shop mit Click A Tree. Ein neuer Key wird beim Speichern sofort geprüft."
 
 #: includes/class-clickatree-settings.php:199
 msgid "What the customer pays per tree at checkout. Default: 5.00."
@@ -259,3 +290,7 @@ msgid "%d tree in your order."
 msgid_plural "%d trees in your order."
 msgstr[0] "%d Baum in deiner Bestellung."
 msgstr[1] "%d Bäume in deiner Bestellung."
+
+#: includes/class-clickatree-connection.php
+msgid "The tree has been removed from your order because tree planting is not available right now."
+msgstr "Der Baum wurde aus deiner Bestellung entfernt, weil gerade keine Bäume gepflanzt werden können."

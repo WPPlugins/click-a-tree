@@ -101,13 +101,15 @@ class Click_A_Tree_Blocks implements IntegrationInterface {
 	/**
 	 * Daten fuer den Client (im JS via getSetting( 'click-a-tree-blocks_data' )).
 	 *
+	 * Ohne gepruefte Verbindung ist die Produkt-ID 0, das Widget zeigt dann nichts an.
+	 *
 	 * @return array
 	 */
 	public function get_script_data() {
-		$product = class_exists( 'Click_A_Tree_Product' ) ? Click_A_Tree_Product::get_product() : null;
+		$product = Click_A_Tree_Connection::is_ready() ? Click_A_Tree_Product::get_product() : null;
 
 		return array(
-			'productId' => class_exists( 'Click_A_Tree_Product' ) ? Click_A_Tree_Product::get_product_id() : 0,
+			'productId' => $product ? $product->get_id() : 0,
 			'priceHtml' => $product ? wp_kses_post( wc_price( (float) $product->get_price() ) ) : '',
 		);
 	}
