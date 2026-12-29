@@ -26,8 +26,10 @@ function clickatree_uninstall_cleanup() {
 	delete_option( 'clickatree_api_key' );
 	delete_option( 'clickatree_product_id' );
 	delete_option( 'clickatree_tree_price' );
+	delete_option( 'clickatree_tree_cost' );
 	delete_option( 'clickatree_connection' );
 	delete_option( 'clickatree_product_paused' );
+	delete_option( 'clickatree_paid_statuses' );
 	wp_clear_scheduled_hook( 'clickatree_check_connection' );
 
 	// Statistik-Cache (Impact-Anzeige).

@@ -101,16 +101,47 @@ class Click_A_Tree_Blocks implements IntegrationInterface {
 	/**
 	 * Daten fuer den Client (im JS via getSetting( 'click-a-tree-blocks_data' )).
 	 *
-	 * Ohne gepruefte Verbindung ist die Produkt-ID 0, das Widget zeigt dann nichts an.
+	 * Duerfen keine Baeume verkauft werden, ist die Produkt-ID 0, das Widget zeigt dann nichts an.
 	 *
 	 * @return array
 	 */
 	public function get_script_data() {
-		$product = Click_A_Tree_Connection::is_ready() ? Click_A_Tree_Product::get_product() : null;
+		$product = Click_A_Tree_Rules::can_sell() ? Click_A_Tree_Product::get_product() : null;
 
 		return array(
-			'productId' => $product ? $product->get_id() : 0,
-			'priceHtml' => $product ? wp_kses_post( wc_price( (float) $product->get_price() ) ) : '',
+			'productId'  => $product ? $product->get_id() : 0,
+			'productIds' => $product ? Click_A_Tree_Product::get_product_ids() : array(),
+			'maxTrees'   => Click_A_Tree_Rules::MAX_TREES,
+		);
+	}
+
+	/**
+	 * Gibt den Preis mit jeder Warenkorb-Antwort mit, denn die Steuer haengt vom Land der Kundin ab.
+	 *
+	 * @return void
+	 */
+	public static function register_cart_data() {
+		woocommerce_store_api_register_endpoint_data(
+			array(
+				'endpoint'        => \Automattic\WooCommerce\StoreApi\Schemas\V1\CartSchema::IDENTIFIER,
+				'namespace'       => 'click-a-tree',
+				'data_callback'   => function () {
+					$product = Click_A_Tree_Rules::can_sell() ? Click_A_Tree_Product::get_product() : null;
+
+					return array( 'price_html' => $product && WC()->cart ? wp_kses_post( WC()->cart->get_product_price( $product ) ) : '' );
+				},
+				'schema_callback' => function () {
+					return array(
+						'price_html' => array(
+							'description' => 'Formatted price per tree.',
+							'type'        => 'string',
+							'context'     => array( 'view', 'edit' ),
+							'readonly'    => true,
+						),
+					);
+				},
+				'schema_type'     => ARRAY_A,
+			)
 		);
 	}
 

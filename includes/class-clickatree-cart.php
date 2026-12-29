@@ -56,7 +56,7 @@ class Click_A_Tree_Cart {
 			return;
 		}
 
-		if ( ! self::get_product_id() || ! Click_A_Tree_Connection::is_ready() ) {
+		if ( ! self::get_product_id() || ! Click_A_Tree_Rules::can_sell() ) {
 			return;
 		}
 
@@ -106,14 +106,12 @@ class Click_A_Tree_Cart {
 	 * @return string
 	 */
 	protected static function get_tree_cart_key() {
-		$product_id = self::get_product_id();
-
-		if ( ! $product_id || ! WC()->cart ) {
+		if ( ! WC()->cart ) {
 			return '';
 		}
 
 		foreach ( WC()->cart->get_cart() as $key => $item ) {
-			if ( (int) $item['product_id'] === $product_id ) {
+			if ( Click_A_Tree_Product::is_tree_id( $item['product_id'] ) ) {
 				return $key;
 			}
 		}
@@ -146,7 +144,7 @@ class Click_A_Tree_Cart {
 	public static function render_widget() {
 		$product_id = self::get_product_id();
 
-		if ( ! $product_id || ! Click_A_Tree_Connection::is_ready() ) {
+		if ( ! $product_id || ! WC()->cart || ! Click_A_Tree_Rules::can_sell() ) {
 			return;
 		}
 
@@ -157,8 +155,8 @@ class Click_A_Tree_Cart {
 		}
 
 		$count       = self::get_tree_count();
-		$price_html  = wc_price( (float) $product->get_price() );
-		$total_html  = wc_price( (float) $product->get_price() * max( 1, $count ) );
+		$price_html  = WC()->cart->get_product_price( $product );
+		$total_html  = WC()->cart->get_product_subtotal( $product, max( 1, $count ) );
 		?>
 		<div class="clickatree-widget" id="clickatree-widget">
 			<span class="clickatree-widget__icon" aria-hidden="true">&#127795;</span>
@@ -190,7 +188,7 @@ class Click_A_Tree_Cart {
 					<label class="screen-reader-text" for="clickatree-widget-qty">
 						<?php echo esc_html__( 'Number of trees', 'click-a-tree' ); ?>
 					</label>
-					<input type="number" min="0" step="1" id="clickatree-widget-qty"
+					<input type="number" min="0" max="<?php echo esc_attr( Click_A_Tree_Rules::MAX_TREES ); ?>" step="1" id="clickatree-widget-qty"
 						class="clickatree-widget__qty" value="<?php echo esc_attr( max( 1, $count ) ); ?>" />
 					<button type="button" class="clickatree-widget__btn button">
 						<?php
@@ -237,7 +235,7 @@ class Click_A_Tree_Cart {
 			wp_send_json_error( array( 'message' => __( 'Tree product not found.', 'click-a-tree' ) ) );
 		}
 
-		if ( ! Click_A_Tree_Connection::is_ready() ) {
+		if ( ! Click_A_Tree_Rules::can_sell() ) {
 			wp_send_json_error( array( 'message' => __( 'Trees are not available right now.', 'click-a-tree' ) ) );
 		}
 
@@ -247,6 +245,11 @@ class Click_A_Tree_Cart {
 
 		$quantity = isset( $_POST['quantity'] ) ? absint( wp_unslash( $_POST['quantity'] ) ) : 0;
 		$key      = self::get_tree_cart_key();
+		$error    = Click_A_Tree_Rules::quantity_error( $quantity );
+
+		if ( '' !== $error ) {
+			wp_send_json_error( array( 'message' => $error ) );
+		}
 
 		if ( 0 === $quantity ) {
 			if ( $key ) {

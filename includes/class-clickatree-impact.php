@@ -219,6 +219,7 @@ class Click_A_Tree_Impact {
 		}
 
 		Click_A_Tree_Connection::record( $api_key, Click_A_Tree_Connection::STATUS_OK );
+		Click_A_Tree_Rules::store_cost( $raw['tree_cost'] ?? null );
 
 		return self::normalize( $raw );
 	}

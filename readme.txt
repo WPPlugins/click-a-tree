@@ -4,7 +4,7 @@ Tags: tree planting, carbon offset, sustainability, climate, checkout
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ model, see "External services" below). A free Click A Tree account and an API ke
 
 = What the plugin does in your shop =
 
-* Adds a hidden, virtual "tree" product (price configurable, default 5.00). One item = one tree.
+* Adds a hidden, virtual "tree" product (net price configurable, default 5.00 euros plus tax). One item = one tree.
 * Shows an "add a tree" widget in both the classic and the block based cart and checkout.
 * Reports paid orders that contain trees to Click A Tree so the trees get planted (HMAC signed request).
 * Shows an impact dashboard in the WordPress admin: trees planted, CO2 and your margin.
@@ -50,9 +50,11 @@ to show your shop's impact statistics in the admin, and to check that the connec
 
 What data is sent, and when:
 
-1. When an order that contains trees reaches a paid status (WooCommerce status "processing" or "completed"),
+1. When an order that contains trees reaches a paid status (WooCommerce status "processing" or "completed", or a
+   status of your shop that you have marked as paid), or when you start the report yourself in the order,
    the plugin sends: your shop URL, a one way hash of the order ID, the number of trees, the tree amount and
-   the order currency. This is what tells Click A Tree to plant the trees for that order.
+   the order currency. This is what tells Click A Tree to plant the trees for that order. The request runs in the
+   background and is repeated every hour until Click A Tree has confirmed it.
 2. When you open the "Click A Tree Impact" page in the WordPress admin, the plugin sends your shop URL to
    retrieve your aggregated impact statistics (trees, CO2, margin).
 3. To check the connection, the plugin sends the same request (your shop URL) when you save a new API key,
@@ -90,9 +92,33 @@ free account and an API key. Without a working key, no trees are offered in your
 The customer. They add the tree to their order and pay for it in your normal checkout. You keep a margin and
 Click A Tree sends you a monthly invoice for the trees.
 
+= What does the customer pay per tree? =
+
+The net price you set (default 5.00 euros) plus the tax of your shop, for example 5.95 euros in Germany. This is the
+same in shops that enter their prices with or without tax. The price cannot be lower than what Click A Tree charges
+you per tree. If your shop does not calculate any tax, 19% is added, because the Click A Tree invoice includes tax.
+
+= My shop has its own order statuses. Are trees still reported? =
+
+Yes, if the order was "Processing" or "Completed" before. If your orders go straight from waiting for payment to a
+status such as "Shipped", tick this status under WooCommerce > Click A Tree. The plugin does not guess, because some
+shops ship before the customer has paid.
+
+= Do coupons apply to trees? =
+
+No. Coupons only reduce the other products in the cart, so you never sell a tree at a loss.
+
+= Which currencies are supported? =
+
+Euros only. In a shop with another currency no trees are offered, and the settings page says so.
+
+= Is there a limit per order? =
+
+Yes, 99 trees per order.
+
 = Why does the widget not appear in my cart? =
 
-Trees are only offered while the connection to Click A Tree works. Open WooCommerce > Click A Tree: the page
+Trees are only offered in shops that sell in euros, and only while the connection to Click A Tree works. Open WooCommerce > Click A Tree: the page
 shows the connection status and the reason if something is wrong.
 
 = Is any customer data sent to Click A Tree? =
@@ -111,6 +137,25 @@ when you change the site language under Settings, General, or your own language 
 Nothing needs to be configured in the plugin itself.
 
 == Changelog ==
+
+= 0.3.0 =
+* Paid trees are reported in the background, so the checkout never waits for Click A Tree.
+* If a report fails, the plugin repeats it every hour until Click A Tree confirms it. The settings page shows how many orders are waiting.
+* New order action "Report trees to Click A Tree now".
+* Trees in new orders stay recognised even if the tree product is deleted later.
+* The tree price is now a net price and tax is always added on top, also in shops that enter prices including tax. With the default price, customers in Germany pay 5.95 instead of 5.00 euros.
+* The price can no longer be set below what Click A Tree charges you per tree. A lower price from an earlier version is raised to that amount.
+* Coupons no longer reduce the price of a tree.
+* Trees are only sold in euros. Shops with another currency see a message on the settings page.
+* Up to 99 trees per order.
+* If your shop has its own order statuses, for example "Shipped", you can choose which of them count as paid. So an order that skips "Processing" is reported as well.
+* Trees are recognised in every language if WPML or Polylang creates a translated copy of the tree product.
+* An order keeps its identification when the address of your shop changes, for example from http to https, so its trees are never counted twice.
+* The stored API key is no longer shown on the settings page.
+* If trees are added to an order after it has been reported, an order note says so.
+* Shop managers can now save the settings.
+* Fixed: on a multisite network the block widget was missing if WooCommerce was active for the whole network and this plugin only for single shops.
+* Requires WooCommerce 8.8 or newer to offer trees.
 
 = 0.2.0 =
 * Trees are only offered while the connection to Click A Tree works. A new API key is checked when you save it, once an hour and on request, and the settings page shows the result.
@@ -140,6 +185,9 @@ Nothing needs to be configured in the plugin itself.
 * Onboarding settings page (API key and tree price) under the WooCommerce menu.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+The tree price is now a net price, tax is added on top. Please check your price under WooCommerce > Click A Tree.
 
 = 0.2.0 =
 Trees are only offered once your API key has been checked successfully.

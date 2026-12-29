@@ -30,12 +30,12 @@ class Click_A_Tree_Product {
 	const OPTION_TREE_PRICE = 'clickatree_tree_price';
 
 	/**
-	 * Option: Das Plugin hat das Produkt bei der Deaktivierung auf Entwurf gesetzt.
+	 * Option: IDs der Produkte, die das Plugin bei der Deaktivierung auf Entwurf gesetzt hat (bis 0.2.0 "yes").
 	 */
 	const OPTION_PAUSED = 'clickatree_product_paused';
 
 	/**
-	 * Standardpreis pro Baum (EUR), falls der Haendler nichts anderes setzt.
+	 * Standardpreis pro Baum (EUR, netto), falls der Haendler nichts anderes setzt.
 	 */
 	const DEFAULT_PRICE = '5.00';
 
@@ -45,14 +45,86 @@ class Click_A_Tree_Product {
 	const PRODUCT_FLAG = '_clickatree_tree_product';
 
 	/**
-	 * Liefert den konfigurierten Preis pro Baum (formatiert nach WC-Dezimalstellen).
+	 * Liefert den Nettopreis pro Baum (formatiert nach WC-Dezimalstellen), nie unter dem Haendlerpreis.
 	 *
 	 * @return string
 	 */
 	public static function get_price() {
-		$price = get_option( self::OPTION_TREE_PRICE, self::DEFAULT_PRICE );
+		$price = wc_format_decimal( get_option( self::OPTION_TREE_PRICE, self::DEFAULT_PRICE ), wc_get_price_decimals() );
+		$min   = Click_A_Tree_Rules::min_price();
 
-		return wc_format_decimal( $price, wc_get_price_decimals() );
+		return (float) $price < (float) $min ? $min : $price;
+	}
+
+	/**
+	 * Ist das Produkt der Baum?
+	 *
+	 * @param mixed $product Produkt.
+	 * @return bool
+	 */
+	public static function is_tree( $product ) {
+		return $product instanceof WC_Product && self::is_tree_id( $product->get_id() );
+	}
+
+	/**
+	 * Gehoert die Produkt-ID zum Baum?
+	 *
+	 * @param mixed $product_id Produkt-ID.
+	 * @return bool
+	 */
+	public static function is_tree_id( $product_id ) {
+		return $product_id && in_array( (int) $product_id, self::get_product_ids(), true );
+	}
+
+	/**
+	 * IDs des Baum-Produkts und seiner Uebersetzungen. WPML und Polylang legen je Sprache ein eigenes
+	 * Produkt an, und WooCommerce Multilingual tauscht es im Warenkorb gegen das der Shop-Sprache aus.
+	 * Bewusst nicht an der Produkt-Markierung erkannt: Die traegt auch eine Kopie, die ein Haendler
+	 * ueber "Duplizieren" fuer etwas anderes angelegt hat.
+	 *
+	 * @return int[]
+	 */
+	public static function get_product_ids() {
+		static $cache = array();
+
+		$id = self::get_product_id();
+
+		if ( ! $id ) {
+			return array();
+		}
+
+		$key = get_current_blog_id() . '|' . $id;
+
+		if ( isset( $cache[ $key ] ) ) {
+			return $cache[ $key ];
+		}
+
+		$ids = array( $id );
+
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Schnittstelle von WPML.
+		$trid         = apply_filters( 'wpml_element_trid', null, $id, 'post_product' );
+		$translations = $trid ? apply_filters( 'wpml_get_element_translations', array(), $trid, 'post_product' ) : array();
+		// phpcs:enable
+
+		foreach ( is_array( $translations ) ? $translations : array() as $translation ) {
+			if ( ! empty( $translation->element_id ) ) {
+				$ids[] = (int) $translation->element_id;
+			}
+		}
+
+		// Polylang bildet die WPML-Schnittstelle nach, liefert darueber aber keine Produkte.
+		if ( function_exists( 'pll_get_post_translations' ) ) {
+			$ids = array_merge( $ids, array_map( 'intval', array_values( (array) pll_get_post_translations( $id ) ) ) );
+		}
+
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+
+		// Vorher sind die Sprach-Plugins noch nicht bereit.
+		if ( did_action( 'wp_loaded' ) ) {
+			$cache[ $key ] = $ids;
+		}
+
+		return $ids;
 	}
 
 	/**
@@ -90,8 +162,19 @@ class Click_A_Tree_Product {
 	 * @return int Produkt-ID (0, wenn WooCommerce fehlt).
 	 */
 	public static function ensure_product() {
-		if ( self::get_product() ) {
-			return self::get_product_id();
+		$product = self::get_product();
+
+		if ( $product ) {
+			// Aeltere Versionen liessen eine andere Steuereinstellung am Produkt zu, das Speichern stellt sie richtig.
+			foreach ( self::get_product_ids() as $id ) {
+				$tree = wc_get_product( $id );
+
+				if ( $tree && ( 'taxable' !== $tree->get_tax_status( 'edit' ) || '' !== $tree->get_tax_class( 'edit' ) ) ) {
+					$tree->save();
+				}
+			}
+
+			return $product->get_id();
 		}
 
 		if ( ! class_exists( 'WC_Product_Simple' ) ) {
@@ -150,12 +233,25 @@ class Click_A_Tree_Product {
 	 * @return void
 	 */
 	public static function pause() {
-		$product = self::get_product();
+		// WooCommerce kann schon aus sein. Dann ist nichts kaufbar, und das Deaktivieren darf nicht scheitern.
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return;
+		}
 
-		if ( $product && 'publish' === $product->get_status() ) {
-			$product->set_status( 'draft' );
-			$product->save();
-			update_option( self::OPTION_PAUSED, 'yes' );
+		$paused = array();
+
+		foreach ( self::get_product_ids() as $id ) {
+			$product = wc_get_product( $id );
+
+			if ( $product && 'publish' === $product->get_status() ) {
+				$product->set_status( 'draft' );
+				$product->save();
+				$paused[] = $id;
+			}
+		}
+
+		if ( $paused ) {
+			update_option( self::OPTION_PAUSED, $paused );
 		}
 	}
 
@@ -166,13 +262,23 @@ class Click_A_Tree_Product {
 	 * @return void
 	 */
 	public static function resume() {
-		$product = 'yes' === get_option( self::OPTION_PAUSED ) ? self::get_product() : null;
+		$paused = get_option( self::OPTION_PAUSED );
 
-		if ( $product ) {
-			$product->set_status( 'publish' );
-			$product->save();
-			delete_option( self::OPTION_PAUSED );
+		if ( ! $paused || ! self::get_product() ) {
+			return;
 		}
+
+		foreach ( is_array( $paused ) ? $paused : array( self::get_product_id() ) as $id ) {
+			$product = wc_get_product( $id );
+
+			// Nur Entwuerfe: Was inzwischen im Papierkorb liegt, bleibt dort.
+			if ( $product && 'draft' === $product->get_status() ) {
+				$product->set_status( 'publish' );
+				$product->save();
+			}
+		}
+
+		delete_option( self::OPTION_PAUSED );
 	}
 
 	/**

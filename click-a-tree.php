@@ -2,11 +2,11 @@
 /**
  * Plugin Name:       Click A Tree
  * Description:       Tree planting upsell for WooCommerce: customers add a real tree at checkout, you keep the margin. Click A Tree plants the tree and handles the rest.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
- * WC requires at least: 8.3
+ * WC requires at least: 8.8
  * WC tested up to:   11.4
  * Author:            Click A Tree
  * Author URI:        https://clickatree.com
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin-Konstanten.
-define( 'CLICK_A_TREE_VERSION', '0.2.0' );
+define( 'CLICK_A_TREE_VERSION', '0.3.0' );
 define( 'CLICK_A_TREE_FILE', __FILE__ );
 define( 'CLICK_A_TREE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CLICK_A_TREE_URL', plugin_dir_url( __FILE__ ) );
@@ -72,6 +72,7 @@ function clickatree_bootstrap() {
 	}
 
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-product.php';
+	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-rules.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-settings.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-connection.php';
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-cart.php';
@@ -84,6 +85,9 @@ function clickatree_bootstrap() {
 	// Verbindungspruefung: ohne gepruefte Verbindung wird kein Baum verkauft.
 	Click_A_Tree_Connection::init();
 
+	// Preis, Waehrung, Gutscheine, Hoechstmenge.
+	Click_A_Tree_Rules::init();
+
 	// M1: Baum-Produkt selbstheilend sicherstellen (auch falls es geloescht wurde).
 	add_action( 'admin_init', array( 'Click_A_Tree_Product', 'ensure_product' ) );
 	add_action( 'admin_init', array( 'Click_A_Tree_Product', 'resume' ) );
@@ -92,9 +96,14 @@ function clickatree_bootstrap() {
 	Click_A_Tree_Cart::init();
 
 	// M3: Cart-/Checkout-BLOCK-Widget (Slot-Fill-Integration), sobald WC Blocks geladen sind.
-	add_action( 'woocommerce_blocks_loaded', 'clickatree_register_blocks' );
+	// Laedt WooCommerce vor diesem Plugin (netzwerkweit aktiv), ist das schon passiert.
+	if ( did_action( 'woocommerce_blocks_loaded' ) ) {
+		clickatree_register_blocks();
+	} else {
+		add_action( 'woocommerce_blocks_loaded', 'clickatree_register_blocks' );
+	}
 
-	// M4: Baum-Meldung an CAT bei bezahlter Bestellung (Paid-Hook, HMAC).
+	// M4: Baum-Meldung an CAT bei bezahlter Bestellung (Warteschlange, HMAC).
 	Click_A_Tree_Fulfillment::init();
 
 	// M5: Impact-Anzeige im WP-Admin (liest die CAT-API).
@@ -117,6 +126,8 @@ function clickatree_register_blocks() {
 
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-blocks.php';
 
+	Click_A_Tree_Blocks::register_cart_data();
+
 	add_action( 'woocommerce_blocks_cart_block_registration', array( 'Click_A_Tree_Blocks', 'register' ) );
 	add_action( 'woocommerce_blocks_checkout_block_registration', array( 'Click_A_Tree_Blocks', 'register' ) );
 }
@@ -131,6 +142,7 @@ function clickatree_register_blocks() {
  */
 function clickatree_activate() {
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-product.php';
+	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-rules.php';
 
 	if ( class_exists( 'WC_Product_Simple' ) ) {
 		Click_A_Tree_Product::ensure_product();
@@ -140,13 +152,14 @@ function clickatree_activate() {
 register_activation_hook( __FILE__, 'clickatree_activate' );
 
 /**
- * Deaktivierung: entfernt die stuendliche Verbindungspruefung und nimmt das Baum-Produkt aus dem Verkauf.
+ * Deaktivierung: entfernt die stuendliche Verbindungspruefung und wartende Meldungen und nimmt das Baum-Produkt aus dem Verkauf.
  *
  * @param bool $network_wide Netzwerkweit (Multisite): dann in jedem Shop.
  * @return void
  */
 function clickatree_deactivate( $network_wide = false ) {
 	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-product.php';
+	require_once CLICK_A_TREE_PATH . 'includes/class-clickatree-fulfillment.php';
 
 	$site_ids = is_multisite() && $network_wide
 		? get_sites(
@@ -163,6 +176,7 @@ function clickatree_deactivate( $network_wide = false ) {
 		}
 
 		wp_clear_scheduled_hook( 'clickatree_check_connection' );
+		Click_A_Tree_Fulfillment::unschedule();
 		Click_A_Tree_Product::pause();
 
 		if ( is_multisite() ) {

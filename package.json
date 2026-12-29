@@ -1,6 +1,6 @@
 {
   "name": "click-a-tree",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Click A Tree - tree planting upsell for WooCommerce (the customer pays, the shop keeps the margin).",
   "private": true,
   "license": "GPL-2.0-or-later",
@@ -17,7 +17,7 @@
     "i18n": "npm run i18n:pot && npm run i18n:mo && npm run i18n:json",
     "i18n:pot": "wp-env run cli wp i18n make-pot wp-content/plugins/click-a-tree wp-content/plugins/click-a-tree/languages/click-a-tree.pot --exclude=node_modules,tests,tools,build,.distpkg --slug=click-a-tree",
     "i18n:mo": "wp-env run cli wp i18n make-mo wp-content/plugins/click-a-tree/languages",
-    "i18n:json": "wp-env run cli wp i18n make-json wp-content/plugins/click-a-tree/languages --no-purge && npm run i18n:json-for-build",
+    "i18n:json": "wp-env run cli wp i18n make-json wp-content/plugins/click-a-tree/languages && npm run i18n:json-for-build",
     "i18n:json-for-build": "node tools/i18n-json-for-build.mjs",
     "plugin-zip": "npm run build && wp-scripts plugin-zip && npm run zip:add-source",
     "zip:add-source": "rm -rf .distpkg && mkdir -p .distpkg/click-a-tree && cp -R src webpack.config.js package.json .distpkg/click-a-tree/ && ( cd .distpkg && zip -rq ../click-a-tree.zip click-a-tree/src click-a-tree/webpack.config.js click-a-tree/package.json ) && rm -rf .distpkg"

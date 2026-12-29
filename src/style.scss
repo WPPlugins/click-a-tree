@@ -59,3 +59,13 @@
 		padding: 0;
 	}
 }
+
+.clickatree-block__msg {
+	margin: 0.5em 0 0;
+	color: #b32d2e;
+	font-size: 0.9em;
+
+	&:empty {
+		display: none;
+	}
+}

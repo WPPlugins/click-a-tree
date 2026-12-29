@@ -27,7 +27,9 @@ import './style.scss';
 
 const data = getSetting( 'click-a-tree-blocks_data', {} );
 const PRODUCT_ID = parseInt( data.productId, 10 ) || 0;
-const PRICE_HTML = data.priceHtml || '';
+// Auch die Uebersetzungen: Mit WPML liegt im Warenkorb das Produkt der Shop-Sprache.
+const PRODUCT_IDS = data.productIds || [];
+const MAX_TREES = data.maxTrees;
 
 /**
  * Das Widget selbst.
@@ -38,18 +40,28 @@ const ClickATreeWidget = () => {
 
 	const treeItem = useSelect( ( select ) => {
 		const items = select( cartStore ).getCartData().items || [];
-		return items.find( ( item ) => item.id === PRODUCT_ID );
+		return items.find( ( item ) => PRODUCT_IDS.includes( item.id ) );
 	}, [] );
+
+	// Preis aus der Warenkorb-Antwort: Er aendert sich mit dem Land der Kundin.
+	const priceHtml = useSelect(
+		( select ) =>
+			select( cartStore ).getCartData().extensions?.[ 'click-a-tree' ]
+				?.price_html || '',
+		[]
+	);
 
 	const count = treeItem ? treeItem.quantity : 0;
 	const [ qty, setQty ] = useState( count > 0 ? count : 1 );
 	const [ busy, setBusy ] = useState( false );
+	const [ error, setError ] = useState( '' );
 
 	// Menge-Feld mit dem Warenkorb synchron halten - auch wenn die Menge ueber die
 	// Warenkorb-Zeile geaendert oder der Baum entfernt wird. Feuert nur bei Aenderung
 	// von count, kollidiert also nicht mit dem Tippen im Feld.
 	useEffect( () => {
 		setQty( count > 0 ? count : 1 );
+		setError( '' );
 	}, [ count ] );
 
 	if ( ! PRODUCT_ID ) {
@@ -68,10 +80,24 @@ const ClickATreeWidget = () => {
 		}
 	};
 
-	const onApply = () =>
+	const onApply = () => {
+		const q = parseInt( qty, 10 );
+		const quantity = isNaN( q ) || q < 0 ? 0 : q;
+
+		// Der Server lehnt mehr ebenfalls ab, WooCommerce zeigt den Grund hier aber nicht an.
+		if ( quantity > MAX_TREES ) {
+			setError(
+				sprintf(
+					/* translators: %d: maximum number of trees. */
+					__( 'You can add up to %d trees per order.', 'click-a-tree' ),
+					MAX_TREES
+				)
+			);
+			return;
+		}
+
+		setError( '' );
 		run( async () => {
-			const q = parseInt( qty, 10 );
-			const quantity = isNaN( q ) || q < 0 ? 0 : q;
 			if ( treeItem ) {
 				if ( quantity <= 0 ) {
 					await removeItemFromCart( treeItem.key );
@@ -82,6 +108,7 @@ const ClickATreeWidget = () => {
 				await addItemToCart( PRODUCT_ID, quantity );
 			}
 		} );
+	};
 
 	const onRemove = () =>
 		run( async () => {
@@ -123,7 +150,7 @@ const ClickATreeWidget = () => {
 								price: (
 									<span
 										dangerouslySetInnerHTML={ {
-											__html: PRICE_HTML,
+											__html: priceHtml,
 										} }
 									/>
 								),
@@ -148,6 +175,7 @@ const ClickATreeWidget = () => {
 						<input
 							type="number"
 							min="0"
+							max={ MAX_TREES }
 							step="1"
 							className="clickatree-block__qty"
 							value={ qty }
@@ -176,6 +204,9 @@ const ClickATreeWidget = () => {
 							</button>
 						) }
 					</div>
+					<p className="clickatree-block__msg" role="alert">
+						{ error }
+					</p>
 				</div>
 			</div>
 		</div>

@@ -119,7 +119,7 @@ class Click_A_Tree_Connection {
 	}
 
 	/**
-	 * Duerfen gerade Baeume verkauft werden?
+	 * Steht die Verbindung? Ob verkauft werden darf, entscheidet Click_A_Tree_Rules::can_sell().
 	 *
 	 * @return bool
 	 */
@@ -164,13 +164,18 @@ class Click_A_Tree_Connection {
 	}
 
 	/**
-	 * Prueft die Verbindung jetzt. Das Ergebnis haelt der Abruf selbst fest.
+	 * Prueft die Verbindung jetzt. Das Ergebnis haelt der Abruf selbst fest. Steht sie, werden offene
+	 * Baum-Meldungen nachgeholt.
 	 *
 	 * @return void
 	 */
 	public static function check() {
 		if ( '' !== self::api_key() ) {
 			Click_A_Tree_Impact::get_stats( true );
+
+			if ( self::is_ready() ) {
+				Click_A_Tree_Fulfillment::enqueue_open_orders();
+			}
 		}
 	}
 
@@ -212,7 +217,7 @@ class Click_A_Tree_Connection {
 	}
 
 	/**
-	 * Verkaufssperre an zentraler Stelle: ohne Verbindung ist das Baum-Produkt nicht kaufbar.
+	 * Verkaufssperre an zentraler Stelle: ohne Verbindung oder in einer anderen Waehrung als Euro ist das Baum-Produkt nicht kaufbar.
 	 *
 	 * Das greift fuer Widget, Block, Store-API und direkte Links. Liegt schon ein Baum im Warenkorb,
 	 * nimmt WooCommerce ihn mit einem Hinweis an die Kundin wieder heraus.
@@ -222,10 +227,8 @@ class Click_A_Tree_Connection {
 	 * @return bool
 	 */
 	public static function filter_purchasable( $purchasable, $product ) {
-		$tree_id = Click_A_Tree_Product::get_product_id();
-
-		if ( $purchasable && $tree_id && $product->get_id() === $tree_id ) {
-			return self::is_ready();
+		if ( $purchasable && Click_A_Tree_Product::is_tree( $product ) ) {
+			return Click_A_Tree_Rules::can_sell();
 		}
 
 		return $purchasable;
@@ -248,7 +251,7 @@ class Click_A_Tree_Connection {
 	 * @return string
 	 */
 	public static function filter_removed_message( $message, $product ) {
-		if ( $product->get_id() !== Click_A_Tree_Product::get_product_id() ) {
+		if ( ! Click_A_Tree_Product::is_tree( $product ) ) {
 			return $message;
 		}
 
@@ -339,6 +342,11 @@ class Click_A_Tree_Connection {
 	public static function render_status() {
 		$state = self::get_state();
 		$type  = 'warning';
+		$block = Click_A_Tree_Rules::blocked_reason();
+
+		if ( '' !== $block ) {
+			echo '<div class="notice notice-error inline"><p>' . esc_html( $block ) . '</p></div>';
+		}
 
 		if ( '' === self::api_key() ) {
 			$text = __( 'Not connected. Trees appear in your cart and checkout once you have stored a valid API key.', 'click-a-tree' );
@@ -346,12 +354,14 @@ class Click_A_Tree_Connection {
 			$text = __( 'The connection has not been checked yet. Trees appear in your cart and checkout once the check succeeds.', 'click-a-tree' );
 		} elseif ( self::STATUS_OK === $state['status'] ) {
 			$type = 'success';
-			$text = __( 'Connected. Trees are offered in your cart and checkout.', 'click-a-tree' );
+			$text = '' === $block
+				? __( 'Connected. Trees are offered in your cart and checkout.', 'click-a-tree' )
+				: __( 'Connected.', 'click-a-tree' );
 		} elseif ( self::STATUS_REJECTED === $state['status'] ) {
 			$type = 'error';
 			$text = sprintf(
 				/* translators: %s: shop URL. */
-				__( 'Not connected: Click A Tree did not accept this API key for %s. Please check the key and that your server clock is correct. No trees are offered until the connection works.', 'click-a-tree' ),
+				__( 'Not connected: Click A Tree did not accept this API key for %s. Please check the key and that your server clock is correct. If the address of your shop has changed, please tell Click A Tree the new one. No trees are offered until the connection works.', 'click-a-tree' ),
 				self::shop_url()
 			);
 		} else {
@@ -383,5 +393,24 @@ class Click_A_Tree_Connection {
 		}
 
 		echo '</p></div>';
+
+		$open = count( Click_A_Tree_Fulfillment::open_order_ids() );
+
+		if ( $open ) {
+			echo '<div class="notice notice-warning inline"><p>';
+			echo esc_html(
+				sprintf(
+					/* translators: %d: number of orders. */
+					_n(
+						'%d paid order with trees is waiting to be reported to Click A Tree. The plugin does this automatically, at the latest one hour after the connection works again. The reason is in the order notes.',
+						'%d paid orders with trees are waiting to be reported to Click A Tree. The plugin does this automatically, at the latest one hour after the connection works again. The reason is in the order notes.',
+						$open,
+						'click-a-tree'
+					),
+					$open
+				)
+			);
+			echo '</p></div>';
+		}
 	}
 }
